@@ -25,7 +25,7 @@ main > section:nth-last-of-type(1) {
   flex: 1;
   display: flex;
   flex-direction: column;
-  padding: clamp(110px, 16vh, 160px) var(--gutter) 20px;
+  padding: clamp(88px, 12vh, 150px) var(--gutter) 20px;
 }
 
 .contact-top {
@@ -60,10 +60,11 @@ main > section:nth-last-of-type(1) {
 }
 
 .contact-title {
-  margin: clamp(40px, 7vh, 80px) 0 clamp(32px, 6vh, 64px);
+  margin: clamp(24px, 5vh, 72px) 0 clamp(20px, 4.5vh, 56px);
   font-family: var(--serif);
   font-weight: 400;
-  font-size: clamp(54px, 9.6vw, 168px);
+  /* sized by width AND height so the whole footer fits one screen */
+  font-size: clamp(44px, min(9.6vw, 12.5svh), 168px);
   line-height: 0.92;
   letter-spacing: -0.02em;
 }
@@ -104,7 +105,7 @@ main > section:nth-last-of-type(1) {
 
 .contact-email {
   font-family: var(--serif);
-  font-size: clamp(24px, 3.4vw, 54px);
+  font-size: clamp(22px, min(3.4vw, 5.5svh), 54px);
   line-height: 1.1;
   word-break: break-all;
   background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat;
@@ -117,7 +118,7 @@ main > section:nth-last-of-type(1) {
 
 .contact-copy {
   flex: 0 0 auto;
-  width: clamp(112px, 10vw, 148px);
+  width: clamp(96px, min(10vw, 15svh), 148px);
   aspect-ratio: 1;
   border-radius: 50%;
   border: 0;
@@ -137,7 +138,7 @@ main > section:nth-last-of-type(1) {
 
 .contact-grid {
   margin-top: auto;
-  padding-top: clamp(48px, 9vh, 96px);
+  padding-top: clamp(28px, 6vh, 96px);
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   gap: 24px;
@@ -175,7 +176,7 @@ main > section:nth-last-of-type(1) {
   display: flex;
   justify-content: space-between;
   gap: 16px;
-  margin-top: 40px;
+  margin-top: clamp(20px, 4vh, 40px);
   padding-top: 14px;
   border-top: 1px solid rgba(12, 12, 12, 0.18);
   color: #555;
@@ -192,7 +193,7 @@ main > section:nth-last-of-type(1) {
   cursor: pointer;
 }
 
-@media (max-width: 760px), (max-height: 560px) {
+@media (max-width: 760px), (max-height: 700px) {
   /* footer is taller than the screen here: scroll it normally, no curtain */
   .contact {
     position: relative;

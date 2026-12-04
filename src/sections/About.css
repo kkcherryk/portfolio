@@ -69,8 +69,8 @@
 .about-lead .chunk.mono {
   font-family: var(--mono);
   font-size: 0.62em;
-  letter-spacing: 0.02em;
-  text-transform: uppercase;
+  letter-spacing: 0;
+  text-transform: none; /* the user wants no all-caps here: everything in normal small letters */
   vertical-align: 0.12em;
 }
 

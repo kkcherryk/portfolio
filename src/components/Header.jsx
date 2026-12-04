@@ -66,9 +66,6 @@ export default function Header() {
       </nav>
 
       <div className="header-right">
-        <Link to="/#contact" className="outline-btn header-contact">
-          Contact
-        </Link>
         <button
           className="header-menu mono-label"
           aria-expanded={open}

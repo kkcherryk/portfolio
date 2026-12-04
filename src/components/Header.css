@@ -51,6 +51,7 @@
 
 .header-nav {
   display: flex;
+  flex: 0 0 auto; /* never squeeze the links */
   gap: clamp(16px, 2.5vw, 36px);
 }
 
@@ -79,11 +80,14 @@
 .header-right {
   display: flex;
   align-items: center;
+  justify-content: flex-end;
   gap: 12px;
 }
 
-.header-contact {
-  padding: 10px 18px;
+/* equal side columns keep the nav centred now the right side is (on desktop) empty */
+.header-left,
+.header-right {
+  flex: 1 1 0;
 }
 
 .header-menu {
@@ -144,8 +148,7 @@
 }
 
 @media (max-width: 820px) {
-  .header .header-nav,
-  .header .header-contact {
+  .header .header-nav {
     display: none;
   }
   .header-menu {

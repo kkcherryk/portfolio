@@ -4,7 +4,7 @@
 // - Hold + drag: they circle the pointer. Release: they stream back and re-form the word.
 
 // dot radii in CSS px (small, medium, large)
-const RADII = [0.9, 1.25, 1.6];
+const RADII = [1.05, 1.4, 1.8];
 const STEP = 1000 / 60; // physics always runs at 60 steps/s; frames in between are interpolated
 
 // one soft, anti-aliased dot image per size: drawImage is much cheaper than arc() x thousands
@@ -57,7 +57,7 @@ export function createLetterSwarm(
   canvas,
   {
     word = 'K KARTHIK',
-    color = '#1a1a1a',
+    color = '#0a0a0a',
     wordFont = 'Anton, Impact, sans-serif',
   } = {},
 ) {
@@ -79,7 +79,7 @@ export function createLetterSwarm(
     canvas.height = H;
     const portrait = rect.width / rect.height < 0.85;
     const lines = portrait ? word.split(' ').filter(Boolean) : [word];
-    const max = portrait ? 2200 : 4200;
+    const max = portrait ? 2800 : 5400;
     const pts = samplePoints(W, H, lines, wordFont, max, portrait ? 0.8 : 0.66);
     dots = makeDots(dpr, color);
     const old = particles;

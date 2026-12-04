@@ -1,0 +1,14 @@
+node_modules
+dist
+.firebase
+*.log
+.DS_Store
+
+# private: kept off the public repo
+design/assets/resume.pdf
+design/assets/karthik-portrait-poster.jpg
+# other people's sites, reference screenshots only
+design/inspiration/*.png
+design/inspiration/*.webp
+design/inspiration/*.jpg
+.claude/settings.local.json

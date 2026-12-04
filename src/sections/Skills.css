@@ -1,0 +1,216 @@
+/* Skills: pinned sideways slide of numbered cards (desktop), swipe row (phones) */
+.skills {
+  position: relative;
+}
+
+.skills-pin {
+  height: 100svh;
+  min-height: 620px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding-top: clamp(84px, 11vh, 120px);
+}
+
+.skills-top {
+  padding: 0 var(--gutter);
+}
+
+.skills-heading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.skills-heading .section-title {
+  margin-bottom: 0;
+  font-size: clamp(48px, 6.4vw, 112px);
+  white-space: nowrap;
+}
+
+.skills-count {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 0 0 12px;
+  color: var(--gray-400);
+  white-space: nowrap;
+}
+
+.skills-progress {
+  display: block;
+  width: 120px;
+  height: 1px;
+  background: var(--line);
+  overflow: hidden;
+}
+
+.skills-progress span {
+  display: block;
+  height: 100%;
+  background: var(--white);
+  transform: scaleX(0);
+  transform-origin: left;
+}
+
+.skills-track {
+  list-style: none;
+  margin: 0;
+  padding: clamp(28px, 5vh, 56px) var(--gutter) clamp(24px, 4vh, 48px);
+  display: flex;
+  gap: clamp(16px, 1.6vw, 24px);
+  flex: 1;
+  min-height: 0;
+  width: max-content;
+  will-change: transform;
+}
+
+.skill-card {
+  position: relative;
+  width: clamp(300px, 31vw, 460px);
+  border: 1px solid var(--line);
+  padding: clamp(20px, 2vw, 32px);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--black);
+  transition: background 0.5s cubic-bezier(0.2, 0.7, 0.2, 1), color 0.5s, border-color 0.5s;
+}
+
+/* hover flips the card to paper white */
+.skill-card:hover {
+  background: var(--white);
+  color: var(--black);
+  border-color: var(--white);
+}
+
+.skill-card-num {
+  position: absolute;
+  right: -0.06em;
+  bottom: -0.2em;
+  font-family: var(--display);
+  font-size: clamp(160px, 19vw, 300px);
+  line-height: 1;
+  color: transparent;
+  -webkit-text-stroke: 1px rgba(244, 244, 242, 0.22);
+  pointer-events: none;
+  user-select: none;
+  transition: -webkit-text-stroke-color 0.5s;
+}
+
+.skill-card:hover .skill-card-num {
+  -webkit-text-stroke-color: rgba(7, 7, 7, 0.16);
+}
+
+.skill-card-head {
+  position: relative;
+  padding-bottom: 18px;
+  border-bottom: 1px solid currentColor;
+  border-bottom-color: var(--line);
+}
+
+.skill-card:hover .skill-card-head {
+  border-bottom-color: rgba(7, 7, 7, 0.2);
+}
+
+.skill-card-title {
+  margin: 0 0 8px;
+  font-family: var(--serif);
+  font-style: italic;
+  font-weight: 400;
+  font-size: clamp(40px, 4.2vw, 68px);
+  line-height: 0.95;
+}
+
+.skill-card-note {
+  margin: 0;
+  max-width: 30ch;
+  color: var(--gray-400);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.skill-card:hover .skill-card-note,
+.skill-card:hover .skill-where {
+  color: var(--gray-600);
+}
+
+.skill-list {
+  position: relative;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.skill-list li {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  padding: clamp(7px, 1.2vh, 11px) 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.skill-card:hover .skill-list li {
+  border-bottom-color: rgba(7, 7, 7, 0.14);
+}
+
+.skill-name {
+  font-family: var(--mono);
+  font-size: clamp(14px, 1.15vw, 17px);
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+
+.skill-where {
+  color: var(--gray-600);
+  font-size: 10px;
+  text-align: right;
+}
+
+/* Phones / tablets: swipe sideways with snap, no pinning */
+@media (max-width: 899px) {
+  .skills-heading .section-title {
+    white-space: normal;
+  }
+  .skills-pin {
+    height: auto;
+    min-height: 0;
+    padding-top: clamp(72px, 12vh, 120px);
+    padding-bottom: 72px;
+  }
+  .skills-count {
+    display: none;
+  }
+  .skills-track {
+    width: auto;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-padding: 0 var(--gutter);
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+  .skills-track::-webkit-scrollbar {
+    display: none;
+  }
+  .skill-card {
+    flex: 0 0 82vw;
+    width: auto;
+    min-height: 420px;
+    scroll-snap-align: start;
+  }
+  .skill-card-num {
+    font-size: 150px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) and (min-width: 900px) {
+  .skills-pin {
+    height: auto;
+  }
+  .skills-track {
+    width: auto;
+    flex-wrap: wrap;
+  }
+}

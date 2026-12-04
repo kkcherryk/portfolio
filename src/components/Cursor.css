@@ -1,0 +1,40 @@
+.cursor {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 200;
+  pointer-events: none;
+  mix-blend-mode: difference;
+}
+
+.cursor span {
+  display: block;
+  width: 8px;
+  height: 8px;
+  margin: -4px 0 0 -4px;
+  border-radius: 50%;
+  background: #fff;
+  transition: transform 0.35s var(--ease), opacity 0.3s;
+}
+
+.cursor.is-hover span {
+  transform: scale(4.5);
+}
+
+.cursor.is-drag span {
+  transform: scale(2.5);
+}
+
+.cursor.is-down span {
+  transform: scale(0.6);
+}
+
+.cursor.is-hidden span {
+  opacity: 0;
+}
+
+@media not all and (hover: hover) and (pointer: fine) {
+  .cursor {
+    display: none;
+  }
+}

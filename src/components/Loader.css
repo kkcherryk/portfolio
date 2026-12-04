@@ -1,0 +1,73 @@
+.loader {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  background: var(--black);
+  transition: opacity 0.8s var(--ease) 0.15s;
+}
+
+.loader-ring {
+  position: relative;
+  width: clamp(140px, 22vw, 200px);
+  aspect-ratio: 1;
+  transition: transform 0.9s var(--ease);
+}
+
+.loader svg {
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+  overflow: visible;
+}
+
+.loader-ticks line {
+  stroke: var(--white);
+  stroke-width: 1;
+  transition: opacity 0.2s;
+}
+
+.loader-track {
+  fill: none;
+  stroke: rgba(244, 244, 242, 0.12);
+  stroke-width: 1;
+}
+
+.loader-progress {
+  fill: none;
+  stroke: var(--white);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+}
+
+.loader-pct {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-family: var(--mono);
+  font-size: 14px;
+  letter-spacing: 0.12em;
+}
+
+.loader-meta {
+  position: absolute;
+  left: var(--gutter);
+  right: var(--gutter);
+  bottom: var(--gutter);
+  display: flex;
+  justify-content: space-between;
+  color: var(--gray-400);
+}
+
+.loader.is-leaving {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.loader.is-leaving .loader-ring {
+  transform: scale(6);
+  opacity: 0;
+  transition: transform 0.9s var(--ease), opacity 0.6s;
+}

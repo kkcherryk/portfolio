@@ -51,7 +51,8 @@
   text-transform: uppercase;
   line-height: 0.8;
   letter-spacing: -0.015em;
-  font-size: clamp(80px, 16vw, 280px);
+  /* sized by width AND height, so the title + info rows always fit on wide-but-short screens */
+  font-size: clamp(64px, min(16vw, 21svh), 280px);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -253,7 +254,7 @@
 
 @media (max-width: 600px) {
   .hero-title {
-    font-size: clamp(64px, 21vw, 120px);
+    font-size: clamp(56px, min(21vw, 15svh), 120px);
     margin-top: 18vh;
   }
   .hero-line.l1 { transform: translateX(8%); }

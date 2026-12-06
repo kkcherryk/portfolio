@@ -121,10 +121,10 @@ export const projects = [
     short: 'MedIntel AI',
     year: '2026',
     role: 'Solo · Full-stack & ML',
-    image: '/images/projects/medintel-dashboard.jpg',
+    image: '/images/projects/medintel.jpg',
     gallery: [
-      '/images/projects/medintel-dashboard.jpg',
       '/images/projects/medintel.jpg',
+      '/images/projects/medintel-dashboard.jpg',
       '/images/projects/medintel-modules.jpg',
     ],
     live: 'https://medintel-ai-app.web.app/welcome',

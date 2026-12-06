@@ -43,49 +43,4 @@
   font-size: clamp(64px, 14vw, 220px);
 }
 
-.signature-card {
-  position: absolute;
-  left: var(--gutter);
-  right: var(--gutter);
-  bottom: var(--gutter);
-  max-width: 560px;
-  margin: 0 auto;
-  z-index: 2;
-  background: rgba(240, 239, 236, 0.85);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  border-radius: 14px;
-  padding: 16px 20px;
-  pointer-events: none;
-}
-
-.signature-card-title {
-  margin: 0 0 4px;
-  font-family: var(--serif);
-  font-size: 24px;
-  line-height: 1;
-}
-
-.signature-card-hint {
-  margin: 0;
-  color: #6b6b6b;
-  font-size: 13px;
-}
-
-.signature-footer {
-  position: absolute;
-  left: var(--gutter);
-  right: var(--gutter);
-  bottom: 14px;
-  z-index: 2;
-  display: flex;
-  justify-content: space-between;
-  gap: 16px;
-  color: #6b6b6b;
-}
-
-.signature-footer a:hover {
-  color: #141414;
-}
-
 /* the white dot cursor would vanish on paper: the difference blend keeps it visible */

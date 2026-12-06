@@ -122,12 +122,6 @@ export default function Signature() {
       <canvas ref={canvas} className="signature-canvas" data-cursor="drag" aria-hidden="true" />
       {reduced && <p className="signature-static" aria-hidden="true">K KARTHIK</p>}
 
-      <div className="signature-card">
-        <p className="signature-card-title">Murmuration</p>
-        <p className="signature-card-hint">
-          {holding ? 'Let go and they fly home.' : 'Move through the dots, or hold and drag to chase them.'}
-        </p>
-      </div>
     </section>
   );
 }

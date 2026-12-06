@@ -1,19 +1,20 @@
 import { useEffect, useRef } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { about, projects, experience, skills } from '../data/content.js';
+import { about, projects } from '../data/content.js';
 import useReveal from '../hooks/useReveal.js';
 import useReducedMotion from '../hooks/useReducedMotion.js';
 import './About.css';
 
 gsap.registerPlugin(ScrollTrigger);
 
-// Small facts strip; every number is counted from the site's own data
+// Facts strip. Counts come from the site's own data where possible.
+const fmt = (n, pad) => (pad ? String(n).padStart(2, '0') : n.toLocaleString('en-IN'));
 const STATS = [
-  [projects.length, 'Projects built'],
-  [projects.filter((p) => p.live).length, 'Apps live online'],
-  [parseInt(experience[0]?.time, 10) || 0, 'Months of ML research · CSIR 4PI'],
-  [skills.reduce((n, g) => n + g.items.length, 0), 'Tools in the kit'],
+  { value: projects.filter((p) => p.live).length, pad: true, label: 'Live apps shipped' },
+  { value: projects.length, pad: true, label: 'End-to-end builds' },
+  { value: 1000, suffix: '+', label: 'MRI slices processed · CSIR 4PI' },
+  { value: 24, suffix: 'h', pad: true, label: 'Reply time on new enquiries' },
 ];
 
 export default function About() {
@@ -38,12 +39,14 @@ export default function About() {
       // numbers count up once the strip scrolls into view
       gsap.utils.toArray('.about-stat-num').forEach((el) => {
         const end = Number(el.dataset.value);
+        const pad = el.dataset.pad === '1';
+        const suffix = el.dataset.suffix || '';
         const o = { v: 0 };
         gsap.to(o, {
           v: end,
           duration: 1.6,
           ease: 'power3.out',
-          onUpdate: () => (el.textContent = String(Math.round(o.v)).padStart(2, '0')),
+          onUpdate: () => (el.textContent = fmt(Math.round(o.v), pad) + suffix),
           scrollTrigger: { trigger: el, start: 'top 90%', once: true },
         });
       });
@@ -111,10 +114,10 @@ export default function About() {
       </div>
 
       <ul className="about-stats">
-        {STATS.map(([n, label], i) => (
+        {STATS.map(({ value, pad, suffix = '', label }, i) => (
           <li key={label} data-reveal style={{ '--d': i }}>
-            <span className="about-stat-num" data-value={n}>
-              {String(n).padStart(2, '0')}
+            <span className="about-stat-num" data-value={value} data-pad={pad ? '1' : '0'} data-suffix={suffix}>
+              {fmt(value, pad) + suffix}
             </span>
             <span className="about-stat-label mono-label">{label}</span>
           </li>

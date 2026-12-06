@@ -64,7 +64,7 @@ export default function Contact() {
         <div className="contact-top mono-label">
           <span>Contact (05)</span>
           <span className="contact-status">
-            <i aria-hidden="true" /> {profile.status} · AI Engineer / Agentic AI roles
+            <i aria-hidden="true" /> {profile.availability}
           </span>
         </div>
 
@@ -86,6 +86,15 @@ export default function Contact() {
           <button ref={magnet} className="contact-copy" onClick={copy} aria-live="polite">
             <span>{copied ? 'Copied ✓' : 'Copy email'}</span>
           </button>
+        </div>
+
+        <div className="contact-ctas" data-reveal style={{ '--d': 3 }}>
+          <a className="contact-cta is-solid" href={`mailto:${profile.email}?subject=${encodeURIComponent('New project')}`}>
+            Start a project →
+          </a>
+          <a className="contact-cta" href={`mailto:${profile.email}?subject=${encodeURIComponent('Full-time role')}`}>
+            Hiring full-time?
+          </a>
         </div>
 
         <div className="contact-grid mono-label">

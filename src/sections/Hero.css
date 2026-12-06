@@ -131,7 +131,7 @@
   grid-template-columns: 1fr 1.4fr auto auto;
   gap: 24px;
   align-items: start;
-  margin: clamp(24px, 4vh, 44px) clamp(28px, 4vw, 64px) auto;
+  margin: clamp(40px, 8vh, 96px) clamp(28px, 4vw, 64px) auto;
   line-height: 1.3;
 }
 

@@ -36,18 +36,29 @@ void main(){
   gl_FragColor = vec4(col, uAlpha * edge);
 }`;
 
-function starField(count, depth) {
+// Star dust in two layers: fine silver dust, plus slightly bigger gold/amber dots
+// in the warm colours of the hero silk.
+const SILVER = [[0.88, 0.9, 0.92]];
+const GOLD = [
+  [1.0, 0.82, 0.5], // pale gold
+  [0.9, 0.62, 0.3], // amber
+];
+
+function starField(count, depth, colors = SILVER, size = 0.035, opacity = 0.7) {
   const g = new THREE.BufferGeometry();
   const pos = new Float32Array(count * 3);
+  const col = new Float32Array(count * 3);
   for (let i = 0; i < count; i++) {
     pos[i * 3] = (Math.random() - 0.5) * 40;
     pos[i * 3 + 1] = (Math.random() - 0.5) * 24;
     pos[i * 3 + 2] = 8 - Math.random() * depth;
+    col.set(colors[(Math.random() * colors.length) | 0], i * 3);
   }
   g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  g.setAttribute('color', new THREE.BufferAttribute(col, 3));
   return new THREE.Points(
     g,
-    new THREE.PointsMaterial({ color: 0xffffff, size: 0.035, transparent: true, opacity: 0.7, depthWrite: false }),
+    new THREE.PointsMaterial({ vertexColors: true, size, transparent: true, opacity, depthWrite: false }),
   );
 }
 
@@ -84,7 +95,8 @@ export function createProjectSpace(canvas, projects, { onFocus } = {}) {
   scene.fog = new THREE.Fog(0x070707, 8, 30);
   const camera = new THREE.PerspectiveCamera(50, 1, 0.1, 80);
   const depth = projects.length * GAP + 20;
-  scene.add(starField(2200, depth));
+  scene.add(starField(1700, depth));
+  scene.add(starField(650, depth, GOLD, 0.065, 0.95));
   scene.add(grid(depth));
 
   const loader = new THREE.TextureLoader();

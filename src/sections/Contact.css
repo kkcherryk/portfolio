@@ -212,3 +212,33 @@ main > section:nth-last-of-type(1) {
     transform: none;
   }
 }
+
+/* two direct paths: freelance project or full-time hire */
+.contact-ctas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: clamp(16px, 3vh, 32px);
+}
+
+.contact-cta {
+  font-family: var(--mono);
+  font-size: 13px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 14px 22px;
+  border: 1px solid #0c0c0c;
+  border-radius: 999px;
+  transition: background 0.3s, color 0.3s;
+}
+
+.contact-cta:hover,
+.contact-cta.is-solid {
+  background: #0c0c0c;
+  color: #efeee9;
+}
+
+.contact-cta.is-solid:hover {
+  background: transparent;
+  color: #0c0c0c;
+}

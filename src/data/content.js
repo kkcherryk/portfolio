@@ -6,7 +6,8 @@ export const profile = {
   location: 'Bengaluru, India',
   timezone: 'Asia/Kolkata',
   tzLabel: 'IST',
-  status: 'Open to work',
+  status: 'Available for freelance',
+  availability: 'Available for freelance projects · Jan 2027',
   email: 'kommalakaluvakarthik@gmail.com',
   links: [
     { label: 'GitHub', href: 'https://github.com/kkcherryk' },
@@ -17,15 +18,14 @@ export const profile = {
 export const about = {
   lead: [
     { t: "I'm Karthik,", s: 'serif' },
-    { t: 'a final-year AI & Data Science student', s: 'mono' },
-    { t: 'who builds', s: 'serif' },
-    { t: 'LLM-powered agents, multi-agent systems', s: 'mono' },
-    { t: 'and machine-learning apps', s: 'serif' },
-    { t: 'that people can actually use.', s: 'serif' },
+    { t: 'an AI engineer in Bengaluru.', s: 'mono' },
+    { t: 'I build', s: 'serif' },
+    { t: 'LLM agents, multi-agent systems', s: 'mono' },
+    { t: 'and ML apps.', s: 'serif' },
   ],
   body:
-    'I like the whole path: shaping the data, training the model, and designing the screen people touch. ' +
-    'Right now I am looking for an AI Engineer / Agentic AI role where I can build production-grade intelligent systems.',
+    'I handle the whole path myself: the data, the model, and the interface people use. ' +
+    "I've done ML research at CSIR 4PI and shipped 3 live apps.",
   facts: [
     ['Based in', 'Bengaluru, India'],
     ['Focus', 'Agentic AI · ML · Full-stack'],
@@ -154,7 +154,7 @@ export const skills = [
   { label: 'AI / ML', note: 'Models I train, test and ship.', items: ['PyTorch', 'Scikit-learn', 'ARIMA', 'Prophet', 'DQN', 'Vision Transformers'] },
   { label: 'Agentic AI', note: 'Systems where models plan, call tools and hand off work.', items: ['LLM function calling', 'Multi-agent systems', 'Prompt engineering'] },
   { label: 'Data', note: 'Cleaning, storing and showing data.', items: ['Pandas', 'NumPy', 'Power BI', 'MySQL', 'PostgreSQL', 'MongoDB'] },
-  { label: 'Build', note: 'Turning models into apps people can use.', items: ['FastAPI', 'React', 'Git', 'GitHub', 'VS Code', 'Jupyter'] },
+  { label: 'Build', note: 'Turning models into apps people can use.', items: ['FastAPI', 'React', 'Firebase', 'Jupyter'] },
 ];
 
 export const experience = [

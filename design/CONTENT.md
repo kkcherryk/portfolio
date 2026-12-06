@@ -49,7 +49,7 @@ All three live on GitHub account **kkcherryk**. Display the project's own name.
    - Stack: Python, scikit-learn, Jupyter (package `talentlens`)
 4. **MedIntel AI**: Healthcare Business Intelligence Platform (2026), repo
    **karthik23ad/medintel-ai** (the one repo shown from the old account). **Solo project** (confirmed).
-   - **Live: https://medintel-ai-six.vercel.app**
+   - **Live: https://medintel-ai-app.web.app/welcome (updated Dec 2026; old: medintel-ai-six.vercel.app)**
    - Built from the MSME Hackathon 6.0 blueprint: dashboards (patient, bed, blood, medicine,
      revenue), Prophet blood forecasting (~81% backtested), ARIMA medicine forecasting,
      Isolation Forest anomaly detection, AI copilot (NL→SQL), alerting (WhatsApp/email).
@@ -59,7 +59,7 @@ All three live on GitHub account **kkcherryk**. Display the project's own name.
 
 Not shown: nextjs-geist-font-starter, calories, fsdproject-2.0, and other karthik23ad repos.
 Deployed (live links): Multi-Agent Food Redistribution (multiagent-food-redistribution.web.app),
-Profiloe (profiloe.web.app), MedIntel AI (medintel-ai-six.vercel.app). On-Ground.ai: not deployed.
+Profiloe (profiloe.web.app), MedIntel AI (medintel-ai-app.web.app). On-Ground.ai: not deployed.
 
 ## Experience
 - **CSIR 4PI (Fourth Paradigm Institute)**: ML Developer / Research Project, 3 months

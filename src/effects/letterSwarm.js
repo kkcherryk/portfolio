@@ -22,6 +22,115 @@ function makeDots(dpr, color) {
   });
 }
 
+// Blossom branch drawn in code (own drawing, not traced): sits bottom-right under the name.
+// Colour-coded on an offscreen canvas: red = branch, green = petals, blue = flower centres.
+const BRANCH_COLORS = ['#0a0a0a', '#121212', '#a8741f', '#c99538', '#4a2f0c'];
+// index into BRANCH_COLORS → 0 name, 1 branch, 2/3 petals (two golds), 4 centres
+
+function bez(p0, p1, p2, p3, t) {
+  const u = 1 - t;
+  return [
+    u * u * u * p0[0] + 3 * u * u * t * p1[0] + 3 * u * t * t * p2[0] + t * t * t * p3[0],
+    u * u * u * p0[1] + 3 * u * u * t * p1[1] + 3 * u * t * t * p2[1] + t * t * t * p3[1],
+  ];
+}
+
+function sampleBranch(w, h, portrait, maxCount) {
+  const off = document.createElement('canvas');
+  off.width = w;
+  off.height = h;
+  const g = off.getContext('2d', { willReadFrequently: true });
+  // the box the drawing lives in
+  const bx = portrait ? w * 0.22 : w * 0.5;
+  const by = portrait ? h * 0.7 : h * 0.62;
+  const bw = w - bx;
+  const bh = (portrait ? h * 0.99 : h * 0.985) - by;
+  const P = (x, y) => [bx + x * bw, by + y * bh];
+  const S = Math.min(bw / 1.5, bh) * 1.25; // scale for thickness / flower size
+
+  // tapered limb along a cubic curve
+  const limb = (a, b, c, d, r0, r1) => {
+    g.fillStyle = 'rgb(255,0,0)';
+    for (let i = 0; i <= 80; i++) {
+      const t = i / 80;
+      const [x, y] = bez(P(...a), P(...b), P(...c), P(...d), t);
+      g.beginPath();
+      g.arc(x, y, (r0 + (r1 - r0) * t) * S * 1.5, 0, Math.PI * 2);
+      g.fill();
+    }
+  };
+  // main branch: thin tip lower-left, thick end leaving the right edge
+  limb([0.05, 0.9], [0.35, 0.72], [0.6, 0.62], [1.02, 0.3], 0.004, 0.028);
+  limb([0.62, 0.58], [0.72, 0.42], [0.8, 0.25], [0.95, 0.12], 0.006, 0.012);
+  limb([0.36, 0.72], [0.42, 0.62], [0.47, 0.52], [0.52, 0.47], 0.004, 0.008);
+  limb([0.3, 0.75], [0.33, 0.82], [0.36, 0.86], [0.4, 0.9], 0.004, 0.007);
+  limb([0.78, 0.5], [0.82, 0.6], [0.86, 0.66], [0.9, 0.7], 0.005, 0.009);
+
+  const flower = (cx, cy, r, rot) => {
+    const [x, y] = P(cx, cy);
+    const R = r * S * 1.15;
+    g.fillStyle = 'rgb(0,255,0)';
+    for (let k = 0; k < 5; k++) {
+      const a = rot + (k * Math.PI * 2) / 5;
+      g.save();
+      g.translate(x + Math.cos(a) * R * 0.55, y + Math.sin(a) * R * 0.55);
+      g.rotate(a);
+      g.beginPath();
+      g.ellipse(0, 0, R * 0.55, R * 0.4, 0, 0, Math.PI * 2);
+      g.fill();
+      g.restore();
+    }
+    g.fillStyle = 'rgb(0,0,255)';
+    g.beginPath();
+    g.arc(x, y, R * 0.2, 0, Math.PI * 2);
+    g.fill();
+  };
+  const bud = (cx, cy, r, rot) => {
+    const [x, y] = P(cx, cy);
+    g.fillStyle = 'rgb(0,255,0)';
+    g.save();
+    g.translate(x, y);
+    g.rotate(rot);
+    g.beginPath();
+    g.ellipse(0, 0, r * S * 0.55, r * S * 0.36, 0, 0, Math.PI * 2);
+    g.fill();
+    g.restore();
+  };
+  flower(0.52, 0.47, 0.1, 0.3);
+  flower(0.66, 0.55, 0.115, 1.1);
+  flower(0.54, 0.75, 0.1, 0.7);
+  flower(0.74, 0.72, 0.095, 0.2);
+  flower(0.86, 0.6, 0.105, 1.4);
+  flower(0.84, 0.22, 0.1, 0.9);
+  flower(0.96, 0.1, 0.11, 0.4);
+  flower(0.97, 0.48, 0.09, 1.0);
+  bud(0.4, 0.9, 0.06, 0.4);
+  bud(0.3, 0.8, 0.055, -0.3);
+  bud(0.44, 0.68, 0.06, -0.6);
+  bud(0.9, 0.04, 0.055, -0.9);
+
+  const data = g.getImageData(0, 0, w, h).data;
+  const step = Math.max(2, Math.round(Math.sqrt((w * h) / 150000)));
+  const pts = [];
+  const x0 = Math.max(0, Math.floor(bx - 4)), y0 = Math.max(0, Math.floor(by - S * 0.2));
+  for (let y = y0; y < h; y += step) {
+    for (let x = x0; x < w; x += step) {
+      const i = (y * w + x) * 4;
+      if (data[i + 3] < 140) continue;
+      const r = data[i], gg = data[i + 1], b = data[i + 2];
+      const c = b > r && b > gg ? 4 : gg > r ? (Math.random() < 0.6 ? 3 : 2) : 1;
+      // flowers a bit denser than the branch so they read as blossoms
+      if (c === 1 && Math.random() < 0.05) continue;
+      pts.push([x + (Math.random() - 0.5) * step, y + (Math.random() - 0.5) * step, c, (x - bx) / bw]);
+    }
+  }
+  for (let i = pts.length - 1; i > 0; i--) {
+    const j = (Math.random() * (i + 1)) | 0;
+    [pts[i], pts[j]] = [pts[j], pts[i]];
+  }
+  return pts.slice(0, maxCount);
+}
+
 function samplePoints(w, h, lines, font, maxCount, widthFrac) {
   const off = document.createElement('canvas');
   off.width = w;
@@ -59,6 +168,7 @@ export function createLetterSwarm(
     word = 'K KARTHIK',
     color = '#0a0a0a',
     wordFont = 'Anton, Impact, sans-serif',
+    branch = true,
   } = {},
 ) {
   const ctx = canvas.getContext('2d');
@@ -81,9 +191,11 @@ export function createLetterSwarm(
     const lines = portrait ? word.split(' ').filter(Boolean) : [word];
     const max = portrait ? 2800 : 5400;
     const pts = samplePoints(W, H, lines, wordFont, max, portrait ? 0.8 : 0.66);
-    dots = makeDots(dpr, color);
+    const twig = branch ? sampleBranch(W, H, portrait, portrait ? 1800 : 3800) : [];
+    const all = pts.map(([x, y]) => [x, y, 0, 0]).concat(twig);
+    dots = BRANCH_COLORS.map((c, i) => makeDots(dpr, i === 0 ? color : c));
     const old = particles;
-    particles = pts.map(([hx, hy], i) => {
+    particles = all.map(([hx, hy, c, along], i) => {
       const prev = old[i];
       return {
         x: prev ? prev.x : Math.random() * W,
@@ -94,6 +206,10 @@ export function createLetterSwarm(
         vy: 0,
         hx,
         hy,
+        bx: hx, // rest position (hx/hy sway around it in the breeze)
+        by: hy,
+        c,
+        sw: c ? (2 + along * 9) * dpr : 0, // branch tip near the root barely moves, outer flowers sway more
         s: Math.random() < 0.5 ? 0 : Math.random() < 0.75 ? 1 : 2,
         a: (i / pts.length) * Math.PI * 2,
         rj: 0.7 + Math.random() * 0.6,
@@ -136,9 +252,15 @@ export function createLetterSwarm(
     const R = Math.min(W, H) * 0.2;
     const disturb = 110 * dpr;
     const pSpeed = Math.min(60 * dpr, Math.hypot(pointer.vx, pointer.vy));
+    const gust = Math.sin(t * 0.6) * 0.6 + Math.sin(t * 1.7) * 0.4;
     for (const p of particles) {
       p.ox = p.x;
       p.oy = p.y;
+      if (p.sw) {
+        const ph = t * 1.1 + p.by * 0.004;
+        p.hx = p.bx + (gust + Math.sin(ph) * 0.4) * p.sw;
+        p.hy = p.by + Math.cos(ph * 0.8) * p.sw * 0.35;
+      }
       if (attractor.on) {
         const a = p.a + t * 0.9;
         const r = R * p.rj;
@@ -187,7 +309,7 @@ export function createLetterSwarm(
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.clearRect(0, 0, W, H);
     for (const p of particles) {
-      const img = dots[p.s];
+      const img = dots[p.c][p.s];
       const x = p.ox + (p.x - p.ox) * alpha;
       const y = p.oy + (p.y - p.oy) * alpha;
       ctx.drawImage(img, x - img.width / 2, y - img.height / 2);

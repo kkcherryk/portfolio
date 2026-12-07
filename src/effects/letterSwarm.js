@@ -23,9 +23,19 @@ function makeDots(dpr, color) {
 }
 
 // Blossom branch drawn in code (own drawing, not traced): sits bottom-right under the name.
-// Colour-coded on an offscreen canvas: red = branch, green = petals, blue = flower centres.
-const BRANCH_COLORS = ['#0a0a0a', '#121212', '#a8741f', '#c99538', '#4a2f0c'];
-// index into BRANCH_COLORS → 0 name, 1 branch, 2/3 petals (two golds), 4 centres
+// Parts are colour-coded on an offscreen canvas, then each sampled dot gets a real colour:
+// red = bark (orange = lit side), green = petals (dark green = petal edges), blue = stamens,
+// magenta = bud sepals. Petal dots are shaded by distance from their flower's centre.
+const BRANCH_COLORS = [
+  '#0a0a0a', // 0 name
+  '#16120f', // 1 bark, shadow
+  '#5b4a39', // 2 bark, lit side
+  '#cc9a3c', // 3 petal, outer (light gold)
+  '#b07a22', // 4 petal, middle
+  '#7d4f0f', // 5 petal, inner / edges (deep amber)
+  '#3a2007', // 6 stamens
+  '#4a3a1b', // 7 bud sepals
+];
 
 function bez(p0, p1, p2, p3, t) {
   const u = 1 - t;
@@ -40,95 +50,180 @@ function sampleBranch(w, h, portrait, maxCount) {
   off.width = w;
   off.height = h;
   const g = off.getContext('2d', { willReadFrequently: true });
-  // the box the drawing lives in
-  const bx = portrait ? w * 0.22 : w * 0.5;
+  const bx = portrait ? w * 0.18 : w * 0.48;
   const by = portrait ? h * 0.7 : h * 0.62;
   const bw = w - bx;
   const bh = (portrait ? h * 0.99 : h * 0.985) - by;
   const P = (x, y) => [bx + x * bw, by + y * bh];
   const S = Math.min(bw / 1.5, bh) * 1.25; // scale for thickness / flower size
+  const barkPts = [];
 
-  // tapered limb along a cubic curve
-  const limb = (a, b, c, d, r0, r1) => {
-    g.fillStyle = 'rgb(255,0,0)';
-    for (let i = 0; i <= 80; i++) {
-      const t = i / 80;
-      const [x, y] = bez(P(...a), P(...b), P(...c), P(...d), t);
-      g.beginPath();
-      g.arc(x, y, (r0 + (r1 - r0) * t) * S * 1.5, 0, Math.PI * 2);
-      g.fill();
+  // knotted, slightly wavy limb along a cubic curve; lit (upper) side drawn as a thin highlight
+  const limb = (a, b, c, d, r0, r1, keep = true) => {
+    const A = P(...a), B = P(...b), C = P(...c), D = P(...d);
+    for (let pass = 0; pass < 2; pass++) {
+      g.fillStyle = pass ? 'rgb(255,140,0)' : 'rgb(255,0,0)';
+      for (let i = 0; i <= 140; i++) {
+        const t = i / 140;
+        const [x, y] = bez(A, B, C, D, t);
+        const knot = 1 + 0.35 * Math.exp(-((t - 0.33) ** 2) / 0.002) + 0.25 * Math.exp(-((t - 0.71) ** 2) / 0.0015);
+        const wob = Math.sin(t * 23 + a[0] * 9) * 0.0025 * S;
+        const r = (r0 + (r1 - r0) * t) * S * 1.5 * knot;
+        g.beginPath();
+        if (pass) g.arc(x + wob * 0.5, y - r * 0.45, r * 0.38, 0, Math.PI * 2);
+        else g.arc(x + wob, y + wob, r, 0, Math.PI * 2);
+        g.fill();
+        if (!pass && keep && i % 4 === 0) barkPts.push([x, y]);
+      }
     }
   };
-  // main branch: thin tip lower-left, thick end leaving the right edge
-  limb([0.05, 0.9], [0.35, 0.72], [0.6, 0.62], [1.02, 0.3], 0.004, 0.028);
-  limb([0.62, 0.58], [0.72, 0.42], [0.8, 0.25], [0.95, 0.12], 0.006, 0.012);
-  limb([0.36, 0.72], [0.42, 0.62], [0.47, 0.52], [0.52, 0.47], 0.004, 0.008);
-  limb([0.3, 0.75], [0.33, 0.82], [0.36, 0.86], [0.4, 0.9], 0.004, 0.007);
-  limb([0.78, 0.5], [0.82, 0.6], [0.86, 0.66], [0.9, 0.7], 0.005, 0.009);
 
-  const flower = (cx, cy, r, rot) => {
+  // one cherry-blossom petal pointing along +x: rounded, with the notch at the tip
+  const petal = (L, Wd) => {
+    g.beginPath();
+    g.moveTo(0, 0);
+    g.bezierCurveTo(L * 0.18, -Wd * 0.62, L * 0.78, -Wd * 0.78, L * 0.99, -Wd * 0.2);
+    g.lineTo(L * 0.85, 0);
+    g.lineTo(L * 0.99, Wd * 0.2);
+    g.bezierCurveTo(L * 0.78, Wd * 0.78, L * 0.18, Wd * 0.62, 0, 0);
+    g.closePath();
+  };
+
+  const centres = []; // [x, y, R] for shading
+  const flower = (cx, cy, r, rot, tilt) => {
     const [x, y] = P(cx, cy);
     const R = r * S * 1.15;
-    g.fillStyle = 'rgb(0,255,0)';
-    for (let k = 0; k < 5; k++) {
-      const a = rot + (k * Math.PI * 2) / 5;
-      g.save();
-      g.translate(x + Math.cos(a) * R * 0.55, y + Math.sin(a) * R * 0.55);
-      g.rotate(a);
-      g.beginPath();
-      g.ellipse(0, 0, R * 0.55, R * 0.4, 0, 0, Math.PI * 2);
-      g.fill();
-      g.restore();
-    }
-    g.fillStyle = 'rgb(0,0,255)';
-    g.beginPath();
-    g.arc(x, y, R * 0.2, 0, Math.PI * 2);
-    g.fill();
-  };
-  const bud = (cx, cy, r, rot) => {
-    const [x, y] = P(cx, cy);
-    g.fillStyle = 'rgb(0,255,0)';
+    centres.push([x, y, R]);
     g.save();
     g.translate(x, y);
     g.rotate(rot);
+    g.scale(1, tilt); // tilt < 1 = flower seen from the side
+    for (let k = 0; k < 5; k++) {
+      g.save();
+      g.rotate((k * Math.PI * 2) / 5 + Math.sin(k * 2.3 + cx * 7) * 0.08);
+      petal(R * (0.94 + 0.12 * Math.sin(k * 1.7 + cy * 5)), R * 0.9);
+      g.fillStyle = 'rgb(0,255,0)';
+      g.fill();
+      g.lineWidth = Math.max(1.2, R * 0.035);
+      g.strokeStyle = 'rgb(0,110,0)';
+      g.stroke();
+      g.restore();
+    }
+    // stamens: thin filaments with dotted anthers, plus a small dark heart
+    g.strokeStyle = 'rgb(0,0,255)';
+    g.fillStyle = 'rgb(0,0,255)';
+    g.lineWidth = Math.max(1, R * 0.025);
+    for (let k = 0; k < 16; k++) {
+      const a = k * 0.393 + cx * 3;
+      const len = R * (0.32 + 0.14 * ((k * 7) % 5) / 4);
+      g.beginPath();
+      g.moveTo(0, 0);
+      g.lineTo(Math.cos(a) * len, Math.sin(a) * len);
+      g.stroke();
+      g.beginPath();
+      g.arc(Math.cos(a) * len, Math.sin(a) * len, Math.max(1.4, R * 0.045), 0, Math.PI * 2);
+      g.fill();
+    }
     g.beginPath();
-    g.ellipse(0, 0, r * S * 0.55, r * S * 0.36, 0, 0, Math.PI * 2);
+    g.arc(0, 0, R * 0.1, 0, Math.PI * 2);
     g.fill();
     g.restore();
   };
-  flower(0.52, 0.47, 0.1, 0.3);
-  flower(0.66, 0.55, 0.115, 1.1);
-  flower(0.54, 0.75, 0.1, 0.7);
-  flower(0.74, 0.72, 0.095, 0.2);
-  flower(0.86, 0.6, 0.105, 1.4);
-  flower(0.84, 0.22, 0.1, 0.9);
-  flower(0.96, 0.1, 0.11, 0.4);
-  flower(0.97, 0.48, 0.09, 1.0);
-  bud(0.4, 0.9, 0.06, 0.4);
-  bud(0.3, 0.8, 0.055, -0.3);
-  bud(0.44, 0.68, 0.06, -0.6);
-  bud(0.9, 0.04, 0.055, -0.9);
+
+  const bud = (cx, cy, r, rot) => {
+    const [x, y] = P(cx, cy);
+    const R = r * S;
+    centres.push([x, y, R * 0.9]);
+    g.save();
+    g.translate(x, y);
+    g.rotate(rot);
+    g.fillStyle = 'rgb(0,255,0)';
+    g.beginPath();
+    g.ellipse(R * 0.15, 0, R * 0.62, R * 0.45, 0, 0, Math.PI * 2);
+    g.fill();
+    g.fillStyle = 'rgb(255,0,255)'; // sepals cupping the bud
+    g.beginPath();
+    g.moveTo(-R * 0.75, 0);
+    g.quadraticCurveTo(-R * 0.2, -R * 0.62, R * 0.15, -R * 0.3);
+    g.lineTo(-R * 0.1, 0);
+    g.lineTo(R * 0.15, R * 0.3);
+    g.quadraticCurveTo(-R * 0.2, R * 0.62, -R * 0.75, 0);
+    g.fill();
+    g.restore();
+  };
+
+  // bark first, flowers on top
+  limb([0.0, 0.92], [0.3, 0.84], [0.56, 0.62], [1.03, 0.32], 0.003, 0.03);
+  limb([0.16, 0.92], [0.28, 0.9], [0.4, 0.84], [0.54, 0.73], 0.003, 0.008);
+  limb([0.7, 0.5], [0.78, 0.35], [0.86, 0.2], [0.97, 0.06], 0.009, 0.004);
+
+  const F = [
+    [0.5, 0.5, 0.095, 0.2, 0.95],
+    [0.63, 0.47, 0.11, -0.3, 1],
+    [0.56, 0.77, 0.1, 0.6, 0.9],
+    [0.71, 0.73, 0.09, 0.1, 0.7],
+    [0.81, 0.61, 0.1, 1.2, 0.55],
+    [0.84, 0.25, 0.1, 0.5, 0.8],
+    [0.95, 0.11, 0.11, 0.3, 1],
+    [0.97, 0.52, 0.09, 0.9, 0.85],
+  ];
+  const Bd = [
+    [0.42, 0.73, 0.05, -0.5],
+    [0.34, 0.86, 0.045, -0.2],
+    [0.45, 0.9, 0.045, 0.6],
+    [0.89, 0.01, 0.045, -1.2],
+  ];
+  // short stems from the nearest bark point to each flower / bud
+  for (const [cx, cy] of [...F, ...Bd]) {
+    const [x, y] = P(cx, cy);
+    let best = barkPts[0], bd = Infinity;
+    for (const q of barkPts) {
+      const d = (q[0] - x) ** 2 + (q[1] - y) ** 2;
+      if (d < bd) [bd, best] = [d, q];
+    }
+    const to = (q) => [(q[0] - bx) / bw, (q[1] - by) / bh];
+    const s0 = to(best), s1 = [cx, cy];
+    const mid = [(s0[0] + s1[0]) / 2 + 0.01, (s0[1] + s1[1]) / 2];
+    limb(s0, mid, mid, s1, 0.004, 0.0025, false);
+  }
+  F.forEach((f) => flower(...f));
+  Bd.forEach((b) => bud(...b));
 
   const data = g.getImageData(0, 0, w, h).data;
-  const step = Math.max(2, Math.round(Math.sqrt((w * h) / 150000)));
-  const pts = [];
-  const x0 = Math.max(0, Math.floor(bx - 4)), y0 = Math.max(0, Math.floor(by - S * 0.2));
+  const step = Math.max(2, Math.round(Math.sqrt((w * h) / 190000)));
+  const must = [], petals = [];
+  const x0 = Math.max(0, Math.floor(bx - 6)), y0 = Math.max(0, Math.floor(by - S * 0.25));
   for (let y = y0; y < h; y += step) {
     for (let x = x0; x < w; x += step) {
       const i = (y * w + x) * 4;
-      if (data[i + 3] < 140) continue;
+      if (data[i + 3] < 130) continue;
       const r = data[i], gg = data[i + 1], b = data[i + 2];
-      const c = b > r && b > gg ? 4 : gg > r ? (Math.random() < 0.6 ? 3 : 2) : 1;
-      // flowers a bit denser than the branch so they read as blossoms
-      if (c === 1 && Math.random() < 0.05) continue;
-      pts.push([x + (Math.random() - 0.5) * step, y + (Math.random() - 0.5) * step, c, (x - bx) / bw]);
+      let c;
+      if (r > 150 && b > 150) c = 7;
+      else if (r > 150) c = gg > 70 ? 2 : 1;
+      else if (b > 150) c = 6;
+      else if (gg > 190) {
+        // shade by distance to the nearest flower centre: deep amber inside, light gold at the rim
+        let q = 1;
+        for (const [fx, fy, R] of centres) q = Math.min(q, Math.hypot(x - fx, y - fy) / R);
+        q += (Math.random() - 0.5) * 0.25;
+        c = q < 0.34 ? 5 : q < 0.66 ? 4 : 3;
+      } else c = 5; // petal edges
+      const p = [x + (Math.random() - 0.5) * step, y + (Math.random() - 0.5) * step, c, (x - bx) / bw];
+      (c >= 3 && c <= 4 ? petals : must).push(p);
     }
   }
+  // keep every bark / stamen / edge dot (they carry the detail), thin only the petal fill
+  for (let i = petals.length - 1; i > 0; i--) {
+    const j = (Math.random() * (i + 1)) | 0;
+    [petals[i], petals[j]] = [petals[j], petals[i]];
+  }
+  const pts = must.concat(petals.slice(0, Math.max(0, maxCount - must.length)));
   for (let i = pts.length - 1; i > 0; i--) {
     const j = (Math.random() * (i + 1)) | 0;
     [pts[i], pts[j]] = [pts[j], pts[i]];
   }
-  return pts.slice(0, maxCount);
+  return pts;
 }
 
 function samplePoints(w, h, lines, font, maxCount, widthFrac) {
@@ -191,7 +286,7 @@ export function createLetterSwarm(
     const lines = portrait ? word.split(' ').filter(Boolean) : [word];
     const max = portrait ? 2800 : 5400;
     const pts = samplePoints(W, H, lines, wordFont, max, portrait ? 0.8 : 0.66);
-    const twig = branch ? sampleBranch(W, H, portrait, portrait ? 1800 : 3800) : [];
+    const twig = branch ? sampleBranch(W, H, portrait, portrait ? 2600 : 6200) : [];
     const all = pts.map(([x, y]) => [x, y, 0, 0]).concat(twig);
     dots = BRANCH_COLORS.map((c, i) => makeDots(dpr, i === 0 ? color : c));
     const old = particles;

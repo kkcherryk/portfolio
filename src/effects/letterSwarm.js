@@ -257,6 +257,98 @@ function samplePoints(w, h, lines, font, maxCount, widthFrac) {
   return pts.slice(0, maxCount);
 }
 
+// GPU renderer: every dot is one point sprite, all drawn in a single call.
+// ~10x cheaper than thousands of drawImage calls per frame. Returns null if WebGL is missing.
+function hexRGB(hex) {
+  const n = parseInt(hex.slice(1), 16);
+  return [((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255];
+}
+
+function createGLDots(canvas, colors) {
+  const gl = canvas.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: false, depth: false, stencil: false });
+  if (!gl) return null;
+  const vs = `
+    attribute vec2 a_pos; attribute float a_r; attribute float a_c;
+    uniform vec2 u_res; uniform vec3 u_cols[8];
+    varying vec3 v_col; varying float v_r;
+    void main() {
+      vec2 c = a_pos / u_res * 2.0 - 1.0;
+      gl_Position = vec4(c.x, -c.y, 0.0, 1.0);
+      gl_PointSize = a_r * 2.0 + 2.0;
+      v_r = a_r;
+      v_col = u_cols[int(a_c)];
+    }`;
+  const fs = `
+    precision mediump float;
+    varying vec3 v_col; varying float v_r;
+    void main() {
+      float d = length(gl_PointCoord - 0.5) * (v_r * 2.0 + 2.0);
+      float a = clamp(v_r - d + 0.5, 0.0, 1.0);
+      if (a <= 0.0) discard;
+      gl_FragColor = vec4(v_col * a, a);
+    }`;
+  const sh = (type, src) => {
+    const o = gl.createShader(type);
+    gl.shaderSource(o, src);
+    gl.compileShader(o);
+    return gl.getShaderParameter(o, gl.COMPILE_STATUS) ? o : null;
+  };
+  const v = sh(gl.VERTEX_SHADER, vs), f = sh(gl.FRAGMENT_SHADER, fs);
+  if (!v || !f) return null;
+  const prog = gl.createProgram();
+  gl.attachShader(prog, v);
+  gl.attachShader(prog, f);
+  gl.linkProgram(prog);
+  if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return null;
+  gl.useProgram(prog);
+  const loc = (n) => gl.getAttribLocation(prog, n);
+  const posBuf = gl.createBuffer(), rBuf = gl.createBuffer(), cBuf = gl.createBuffer();
+  const uRes = gl.getUniformLocation(prog, 'u_res');
+  const flat = [];
+  for (let i = 0; i < 8; i++) flat.push(...hexRGB(colors[Math.min(i, colors.length - 1)]));
+  gl.uniform3fv(gl.getUniformLocation(prog, 'u_cols'), new Float32Array(flat));
+  gl.enable(gl.BLEND);
+  gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+  gl.clearColor(0, 0, 0, 0);
+  const bind = (buf, name, size) => {
+    gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+    const l = loc(name);
+    gl.enableVertexAttribArray(l);
+    gl.vertexAttribPointer(l, size, gl.FLOAT, false, 0, 0);
+  };
+  let pos = new Float32Array(0), n = 0;
+  return {
+    setup(particles, radii, W, H) {
+      n = particles.length;
+      pos = new Float32Array(n * 2);
+      const r = new Float32Array(n), c = new Float32Array(n);
+      particles.forEach((p, i) => {
+        r[i] = radii[p.s];
+        c[i] = p.c;
+      });
+      bind(rBuf, 'a_r', 1);
+      gl.bufferData(gl.ARRAY_BUFFER, r, gl.STATIC_DRAW);
+      bind(cBuf, 'a_c', 1);
+      gl.bufferData(gl.ARRAY_BUFFER, c, gl.STATIC_DRAW);
+      bind(posBuf, 'a_pos', 2);
+      gl.bufferData(gl.ARRAY_BUFFER, pos.byteLength, gl.DYNAMIC_DRAW);
+      gl.viewport(0, 0, W, H);
+      gl.uniform2f(uRes, W, H);
+    },
+    draw(particles, alpha) {
+      for (let i = 0, j = 0; i < n; i++, j += 2) {
+        const p = particles[i];
+        pos[j] = p.ox + (p.x - p.ox) * alpha;
+        pos[j + 1] = p.oy + (p.y - p.oy) * alpha;
+      }
+      gl.clear(gl.COLOR_BUFFER_BIT);
+      gl.bindBuffer(gl.ARRAY_BUFFER, posBuf);
+      gl.bufferSubData(gl.ARRAY_BUFFER, 0, pos);
+      gl.drawArrays(gl.POINTS, 0, n);
+    },
+  };
+}
+
 export function createLetterSwarm(
   canvas,
   {
@@ -266,7 +358,8 @@ export function createLetterSwarm(
     branch = true,
   } = {},
 ) {
-  const ctx = canvas.getContext('2d');
+  const glDots = createGLDots(canvas, [color, ...BRANCH_COLORS.slice(1)]);
+  const ctx = glDots ? null : canvas.getContext('2d');
   let dpr = 1, W = 0, H = 0;
   let particles = [];
   // rx/ry = raw pointer; x/y = smoothed pointer that the dots actually feel
@@ -288,7 +381,7 @@ export function createLetterSwarm(
     const pts = samplePoints(W, H, lines, wordFont, max, portrait ? 0.8 : 0.66);
     const twig = branch ? sampleBranch(W, H, portrait, portrait ? 2600 : 6200) : [];
     const all = pts.map(([x, y]) => [x, y, 0, 0]).concat(twig);
-    dots = BRANCH_COLORS.map((c, i) => makeDots(dpr, i === 0 ? color : c));
+    if (!glDots) dots = BRANCH_COLORS.map((c, i) => makeDots(dpr, i === 0 ? color : c));
     const old = particles;
     particles = all.map(([hx, hy, c, along], i) => {
       const prev = old[i];
@@ -304,6 +397,10 @@ export function createLetterSwarm(
         bx: hx, // rest position (hx/hy sway around it in the breeze)
         by: hy,
         c,
+        pc: Math.cos(hy * 0.004), // breeze phase, precomputed
+        ps: Math.sin(hy * 0.004),
+        qc: Math.cos(hy * 0.0032),
+        qs: Math.sin(hy * 0.0032),
         sw: c ? (2 + along * 9) * dpr : 0, // branch tip near the root barely moves, outer flowers sway more
         s: Math.random() < 0.5 ? 0 : Math.random() < 0.75 ? 1 : 2,
         a: (i / pts.length) * Math.PI * 2,
@@ -316,6 +413,7 @@ export function createLetterSwarm(
       p.ox = p.x;
       p.oy = p.y;
     }
+    glDots?.setup(particles, RADII.map((r) => r * dpr), W, H);
   }
 
   // Smooth flow field shared by all dots → nearby dots fly in the same direction.
@@ -348,13 +446,14 @@ export function createLetterSwarm(
     const disturb = 110 * dpr;
     const pSpeed = Math.min(60 * dpr, Math.hypot(pointer.vx, pointer.vy));
     const gust = Math.sin(t * 0.6) * 0.6 + Math.sin(t * 1.7) * 0.4;
+    const sA = Math.sin(t * 1.1), cA = Math.cos(t * 1.1), sB = Math.sin(t * 0.88), cB = Math.cos(t * 0.88);
     for (const p of particles) {
       p.ox = p.x;
       p.oy = p.y;
       if (p.sw) {
-        const ph = t * 1.1 + p.by * 0.004;
-        p.hx = p.bx + (gust + Math.sin(ph) * 0.4) * p.sw;
-        p.hy = p.by + Math.cos(ph * 0.8) * p.sw * 0.35;
+        // sin(t*1.1 + phase) and cos(t*0.88 + phase*0.8) via angle addition: no trig per dot
+        p.hx = p.bx + (gust + (sA * p.pc + cA * p.ps) * 0.4) * p.sw;
+        p.hy = p.by + (cB * p.qc - sB * p.qs) * p.sw * 0.35;
       }
       if (attractor.on) {
         const a = p.a + t * 0.9;
@@ -401,6 +500,7 @@ export function createLetterSwarm(
   }
 
   function draw(alpha) {
+    if (glDots) return glDots.draw(particles, alpha);
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.clearRect(0, 0, W, H);
     for (const p of particles) {
@@ -416,12 +516,12 @@ export function createLetterSwarm(
     acc += Math.min(now - lastT, 100); // after a tab switch, don't fast-forward seconds of physics
     lastT = now;
     let steps = 0;
-    while (acc >= STEP && steps < 4) {
+    while (acc >= STEP && steps < 2) {
       update();
       acc -= STEP;
       steps++;
     }
-    if (steps === 4) acc = 0;
+    if (acc >= STEP) acc = 0; // too far behind: drop the backlog instead of piling up physics
     draw(acc / STEP);
     if (running) raf = requestAnimationFrame(frame);
   }

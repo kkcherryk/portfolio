@@ -25,7 +25,7 @@ export const about = {
   ],
   body:
     'I handle the whole path myself: the data, the model, and the interface people use. ' +
-    "I've done ML research at CSIR 4PI and shipped 3 live apps.",
+    "I've done ML research at CSIR 4PI and shipped 6 live apps.",
   facts: [
     ['Based in', 'Bengaluru, India'],
     ['Focus', 'Agentic AI · ML · Full-stack'],

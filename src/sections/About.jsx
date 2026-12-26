@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { about, projects } from '../data/content.js';
+import { about } from '../data/content.js';
 import useReveal from '../hooks/useReveal.js';
 import useReducedMotion from '../hooks/useReducedMotion.js';
 import './About.css';
@@ -11,8 +11,8 @@ gsap.registerPlugin(ScrollTrigger);
 // Facts strip. Counts come from the site's own data where possible.
 const fmt = (n, pad) => (pad ? String(n).padStart(2, '0') : n.toLocaleString('en-IN'));
 const STATS = [
-  { value: projects.filter((p) => p.live).length, pad: true, label: 'Live apps shipped' },
-  { value: projects.length, pad: true, label: 'End-to-end builds' },
+  { value: 6, pad: true, label: 'Live apps shipped' },
+  { value: 10, pad: true, label: 'End-to-end builds' },
   { value: 1000, suffix: '+', label: 'MRI slices processed · CSIR 4PI' },
   { value: 24, suffix: 'h', pad: true, label: 'Reply time on new enquiries' },
 ];

@@ -43,25 +43,62 @@ export const projects = [
     role: 'ML Developer · UI/UX & Frontend',
     team: true,
     image: '/images/projects/multi-agent.jpg',
-    gallery: ['/images/projects/multi-agent.jpg'],
+    gallery: [
+      '/images/projects/multi-agent.jpg',
+      '/images/projects/multi-agent-agents.jpg',
+      '/images/projects/multi-agent-portals.jpg',
+    ],
     live: 'https://multiagent-food-redistribution.web.app',
     github: 'https://github.com/kkcherryk/multi-agent-redistribution-system',
     summary:
-      'Connects restaurants with surplus food to NGOs that collect and share it, while AI agents negotiate who gets what, so less food is wasted.',
+      'Gets surplus restaurant food to NGOs before it expires. Software agents negotiate who collects it, and every meal is tracked from the kitchen to the people who eat it.',
     how: [
-      ['Three portals', 'Restaurant, NGO and Host each have their own app and sign-in, around one core data service that owns all records.'],
-      ['Verify', 'Restaurants and NGOs apply with evidence; the host reviews, verifies, holds or declines them.'],
-      ['List food', 'A verified restaurant posts food: type, quantity, veg/non-veg, expiry and pickup notes.'],
-      ['Agents negotiate', 'Restaurant, NGO and Logistics agents run a trust-aware Contract Net negotiation using urgency, freshness and reputation.'],
-      ['Learn to route', 'A DQN reinforcement-learning policy picks deliveries and is compared with random, heuristic, trust-only and negotiation-only baselines.'],
+      ['Verify', 'Restaurants and NGOs apply with evidence, and a host approves them. Each side has its own portal and sign-in.'],
+      ['Post food', 'A restaurant posts what is left, with a photo and a safe-until time. NGOs within 5 km are alerted.'],
+      ['Agents negotiate', 'Restaurant, NGO and Logistics agents run a Contract Net round that weighs trust and travel time. A person still presses Accept.'],
+      ['Rescue at-risk food', 'A model predicts which posts may be missed, and a Backup agent asks more NGOs, up to 10 km away.'],
+      ['Prove delivery', 'Live map tracking, a food check at pickup, and a code or QR from the receiver that changes every minute.'],
+      ['Help the host', 'A LangGraph coordinator suggests what to do next, and a RAG chatbot answers from the live records with sources.'],
     ],
     results: [
-      'Measured on waste, delivery, freshness and fairness',
-      'Every sign-up, login and failed login is logged',
-      'Safe uploads: real file-type checks, 5 MB limit',
+      'About 94% of food saved in simulation, against about 76% for random or nearest-NGO matching',
+      'A reinforcement-learning dispatcher, trained in the simulator, can rank who is asked first',
+      'Installable phone app with alerts, in English and 22 Indian languages',
+      'Trust scores with plain-language reasons for every restaurant and NGO',
     ],
-    stack: ['Python', 'FastAPI', 'PyTorch', 'DQN', 'Contract Net', 'NetworkX', 'A* Routing', 'Pandas', 'Scikit-learn'],
+    stack: ['Python', 'FastAPI', 'LangGraph', 'RAG', 'Groq', 'Contract Net', 'Reinforcement learning', 'SQLAlchemy', 'PostgreSQL', 'Firebase'],
     leads: [], // team leads: user will send names + emails
+  },
+  {
+    slug: 'zippto-night-owl',
+    title: 'Zippto Night Owl',
+    short: 'Zippto Night Owl',
+    year: '2026',
+    role: 'Solo · Data & Full-stack',
+    image: '/images/projects/night-owl.jpg',
+    gallery: [
+      '/images/projects/night-owl.jpg',
+      '/images/projects/night-owl-dashboard.jpg',
+      '/images/projects/night-owl-experiment.jpg',
+    ],
+    live: 'https://zippto-night-owl-kk.streamlit.app/',
+    github: 'https://github.com/kkcherryk/zippto-night-owl',
+    summary:
+      'Do late-night delivery orders pay for themselves? I took a case dataset from raw files to a clear answer: no, each one loses ₹24. Built for India AI Open, Round 2.',
+    how: [
+      ['Clean', 'Finds and fixes six data problems, such as wrong time zones and duplicate orders, with before and after counts.'],
+      ['Cost each order', 'Works out what an order really earns after discounts, refunds, rider, packaging and the night store.'],
+      ['Test free delivery', 'Reads a randomised test on 42,000 customers, with checks for balance, novelty and chance.'],
+      ['Forecast', 'Predicts the next four weeks and compares the model with simpler ones on past data.'],
+      ['Try a scenario', 'Change the fee, cities or closing time and see the profit move.'],
+      ['Ask the data', 'Ask in plain English; an LLM writes the SQL, with guardrails.'],
+    ],
+    results: [
+      'Night delivery lost ₹7.15 lakh in 8 weeks; a store needs about 39 orders a night to break even',
+      'Free delivery added 14.9% more night orders, but the lift faded from 37% to zero by week 8',
+      'Advice to the CFO: end free delivery, close nights in two cities, keep testing in two',
+    ],
+    stack: ['Python', 'SQL', 'DuckDB', 'Pandas', 'Statsmodels', 'Streamlit', 'Plotly', 'Claude API', 'A/B testing'],
   },
   {
     slug: 'on-ground-ai',
@@ -88,32 +125,6 @@ export const projects = [
     ],
     results: ['Six workspaces, fully linked records', 'Responsive from desktop to tablet', 'Runs fully in the browser, no backend'],
     stack: ['React 19', 'TypeScript', 'Vite', 'Responsive UI', 'Local persistence'],
-  },
-  {
-    slug: 'campuspe-aiml',
-    title: 'CampusPe AIML',
-    short: 'CampusPe AIML',
-    year: '2026',
-    role: 'Solo · ML & Full-stack',
-    image: '/images/projects/campuspe.jpg',
-    gallery: ['/images/projects/campuspe.jpg'],
-    live: 'https://profiloe.web.app',
-    github: 'https://github.com/kkcherryk/Campuspe_AIML',
-    summary:
-      'How well does this resume fit this job, and what is the proof? Give it a resume and a job description; it returns a score, a label and the evidence line by line.',
-    how: [
-      ['Read both', 'Pulls the requirements out of the job description and the claims out of the resume.'],
-      ['Match', 'Finds where the resume shows each requirement, even when it is said in different words.'],
-      ['Score', 'A trained ML model (no LLM) gives a 0-100 score and a label: Suitable, Partially Suitable or Unsuitable.'],
-      ['Explain', 'Shows how sure it is, what pushed the score up or down, and the exact line that proves each point.'],
-      ['Report', 'Exports a short PDF with what is missing and what to do next.'],
-    ],
-    results: [
-      '0.474 macro-F1 on unseen job descriptions (keyword matching: 0.379)',
-      'Right job ranked first for 7 of 7 test resumes',
-      'Split by job description to avoid a misleading random split',
-    ],
-    stack: ['Python', 'Scikit-learn', 'NLP', 'Jupyter', 'PDF reports'],
   },
   {
     slug: 'medintel-ai',
@@ -151,10 +162,10 @@ export const projects = [
 
 export const skills = [
   { label: 'Languages', note: 'What I write every day.', items: ['Python', 'SQL'] },
-  { label: 'AI / ML', note: 'Models I train, test and ship.', items: ['PyTorch', 'Scikit-learn', 'ARIMA', 'Prophet', 'DQN', 'Vision Transformers'] },
-  { label: 'Agentic AI', note: 'Systems where models plan, call tools and hand off work.', items: ['LLM function calling', 'Multi-agent systems', 'Prompt engineering'] },
-  { label: 'Data', note: 'Cleaning, storing and showing data.', items: ['Pandas', 'NumPy', 'Power BI', 'MySQL', 'PostgreSQL', 'MongoDB'] },
-  { label: 'Build', note: 'Turning models into apps people can use.', items: ['FastAPI', 'React', 'Firebase', 'Jupyter'] },
+  { label: 'AI / ML', note: 'Models I train, test and ship.', items: ['PyTorch', 'Scikit-learn', 'ARIMA', 'Prophet', 'Reinforcement learning', 'Vision Transformers'] },
+  { label: 'Agentic AI', note: 'Systems where models plan, call tools and hand off work.', items: ['LLM function calling', 'Multi-agent systems', 'LangGraph', 'RAG', 'Prompt engineering'] },
+  { label: 'Data', note: 'Cleaning, storing and showing data.', items: ['Pandas', 'NumPy', 'Power BI', 'MySQL', 'PostgreSQL', 'MongoDB', 'DuckDB'] },
+  { label: 'Build', note: 'Turning models into apps people can use.', items: ['FastAPI', 'React', 'Streamlit', 'Firebase', 'Jupyter'] },
 ];
 
 export const experience = [

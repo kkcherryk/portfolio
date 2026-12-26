@@ -18,17 +18,15 @@ Languages: Telugu, English, Hindi, Kannada. Hobbies: travelling, cooking, fitnes
 ## Projects (user decided 2026-12-04): show 5 total; 3 now, 2 added later
 All three live on GitHub account **kkcherryk**. Display the project's own name.
 
-1. **Multi-Agent Food Redistribution System** (2026), repo kkcherryk/multi-agent-redistribution-system
+1. **Multi-Agent Food Redistribution System** (2026), repo kkcherryk/multi-agent-redistribution-system (refreshed 2026-12-26 from README + live site)
    - Team project. **User's role: ML Developer + UI/UX / Frontend.** Team leads: TBD (user will send).
-   - Connects restaurants with surplus food to NGOs, supervised by a host. Three separate
-     portals (Restaurant / NGO / Host), each its own FastAPI app + frontend, around a core
-     data service; event log; onboarding + verification with evidence uploads; food
-     listings with nearby alerts for NGO agents.
-   - Agent side (resume): trust-aware Contract Net negotiation (urgency, freshness,
-     reputation); DQN RL pipeline vs Random / Heuristic / Trust-only / Negotiation-only baselines.
+   - Agents: Restaurant, NGO, Logistics, Backup, early-warning; Contract Net with trust; LangGraph AI coordinator; RAG chatbot.
+   - Simulation: ~94% food saved vs ~76% random/nearest (PHASES.md). RL is policy gradient (no DQN/PyTorch in this version).
    - **Live: https://multiagent-food-redistribution.web.app**
-   - Stack: Python, FastAPI, PyTorch, NumPy, Pandas, Scikit-learn, NetworkX, DQN, Contract Net, A*
-2. **On-Ground.ai** (2026). Display name "On-Ground.ai"; NOT "Xeloro" (user decided), repo kkcherryk/On-Ground.ai. **Solo project.**
+2. **Zippto Night Owl** (2026), repo kkcherryk/zippto-night-owl. Added 2026-12-26.
+   - India AI Open, Round 2 (Data Analyst, Gen AI), case dataset. Night orders lose ~₹24 each; 42,000-customer free-delivery test.
+   - **Live: https://zippto-night-owl-kk.streamlit.app/**
+3. **On-Ground.ai** (2026). Display name "On-Ground.ai"; NOT "Xeloro" (user decided), repo kkcherryk/On-Ground.ai. **Solo project.**
    - Call-centre workspace: one place for voice, chat and email; work queue, live workspace with
      simulated call controls, customer CRM, cases & tickets, follow-ups, supervisor view,
      knowledge base. Frontend prototype from a brief + Figma reference; no backend.
@@ -39,14 +37,6 @@ All three live on GitHub account **kkcherryk**. Display the project's own name.
    - **LATER (after portfolio is done):** user wants to redesign On-Ground.ai's UI/UX,
      then re-shoot the screenshots. Not now.
    - Stack: React 19, TypeScript, Vite, responsive UI, local persistence
-3. **CampusPe AIML** (2026). Display name "CampusPe AIML"; NOT "Profiloe" (user decided), repo kkcherryk/Campuspe_AIML. **Solo project.**
-   - "How well does this resume fit this job, and what's the proof?" Resume + job description →
-     0–100 score, label (Suitable / Partially / Unsuitable), evidence per requirement,
-     confidence, PDF report. Trained ML model decides (no LLM in the score).
-   - Results: 0.474 macro-F1 on unseen job descriptions vs 0.379 keyword baseline.
-   - Built for the CampusPe AI/ML internship assignment.
-   - **Live: https://profiloe.web.app**
-   - Stack: Python, scikit-learn, Jupyter (package `talentlens`)
 4. **MedIntel AI**: Healthcare Business Intelligence Platform (2026), repo
    **karthik23ad/medintel-ai** (the one repo shown from the old account). **Solo project** (confirmed).
    - **Live: https://medintel-ai-app.web.app/welcome (updated Dec 2026; old: medintel-ai-six.vercel.app)**
@@ -57,9 +47,9 @@ All three live on GitHub account **kkcherryk**. Display the project's own name.
    - Stack: React, Vite, Tailwind, Recharts, FastAPI, SQLAlchemy, JWT/RBAC, Prophet, ARIMA, Scikit-learn
 5. *(later)* user will deploy and send.
 
-Not shown: nextjs-geist-font-starter, calories, fsdproject-2.0, and other karthik23ad repos.
+Not shown: CampusPe AIML (removed 2026-12-26, user decided), nextjs-geist-font-starter, calories, fsdproject-2.0, and other karthik23ad repos.
 Deployed (live links): Multi-Agent Food Redistribution (multiagent-food-redistribution.web.app),
-Profiloe (profiloe.web.app), MedIntel AI (medintel-ai-app.web.app). On-Ground.ai: not deployed.
+Zippto Night Owl (zippto-night-owl-kk.streamlit.app), MedIntel AI (medintel-ai-app.web.app). On-Ground.ai: not deployed.
 
 ## Experience
 - **CSIR 4PI (Fourth Paradigm Institute)**: ML Developer / Research Project, 3 months

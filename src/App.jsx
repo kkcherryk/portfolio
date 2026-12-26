@@ -6,6 +6,7 @@ import Header from './components/Header.jsx';
 import Home from './pages/Home.jsx';
 import ProjectPage from './pages/ProjectPage.jsx';
 import NotFound from './pages/NotFound.jsx';
+import { projects } from './data/content.js';
 import { startSmoothScroll, stopSmoothScroll, scrollToTarget, lockScroll } from './lib/smooth.js';
 
 export default function App() {
@@ -21,6 +22,12 @@ export default function App() {
     document.body.classList.toggle('is-loading', !loaded);
     lockScroll(!loaded);
   }, [loaded]);
+
+  // Tab title follows the page.
+  useEffect(() => {
+    const p = projects.find((x) => location.pathname === `/projects/${x.slug}`);
+    document.title = p ? `${p.title} · K Karthik` : 'K Karthik · AI Engineer';
+  }, [location.pathname]);
 
   // Jump to top on page change, or to a #section when the URL has one.
   useEffect(() => {

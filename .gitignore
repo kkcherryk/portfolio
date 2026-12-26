@@ -12,3 +12,6 @@ design/inspiration/*.png
 design/inspiration/*.webp
 design/inspiration/*.jpg
 .claude/settings.local.json
+
+# private: job-hunt drafts
+marketing/

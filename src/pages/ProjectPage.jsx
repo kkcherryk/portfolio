@@ -48,9 +48,11 @@ export default function ProjectPage() {
                   Live site
                 </a>
               )}
-              <a className="arrow-link" href={p.github} target="_blank" rel="noreferrer">
-                GitHub
-              </a>
+              {p.github && (
+                <a className="arrow-link" href={p.github} target="_blank" rel="noreferrer">
+                  GitHub
+                </a>
+              )}
             </dd>
           </div>
         </dl>

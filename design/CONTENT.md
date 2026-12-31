@@ -26,17 +26,11 @@ All three live on GitHub account **kkcherryk**. Display the project's own name.
 2. **Zippto Night Owl** (2026), repo kkcherryk/zippto-night-owl. Added 2026-12-26.
    - India AI Open, Round 2 (Data Analyst, Gen AI), case dataset. Night orders lose ~₹24 each; 42,000-customer free-delivery test.
    - **Live: https://zippto-night-owl-kk.streamlit.app/**
-3. **On-Ground.ai** (2026). Display name "On-Ground.ai"; NOT "Xeloro" (user decided), repo kkcherryk/On-Ground.ai. **Solo project.**
-   - Call-centre workspace: one place for voice, chat and email; work queue, live workspace with
-     simulated call controls, customer CRM, cases & tickets, follow-ups, supervisor view,
-     knowledge base. Frontend prototype from a brief + Figma reference; no backend.
-   - **Not deployed** (user confirmed): show the GitHub link only, no "Live" button.
-   - Screenshots (run locally 2026-12-04, 1600×1000): `assets/projects/on-ground/`
-     queue.png (Work Queue), workspace.png (Live Workspace), customers.png (CRM).
-     Note: the app's own logo reads "XELORO"; the site title still says On-Ground.ai.
-   - **LATER (after portfolio is done):** user wants to redesign On-Ground.ai's UI/UX,
-     then re-shoot the screenshots. Not now.
-   - Stack: React 19, TypeScript, Vite, responsive UI, local persistence
+3. **Hanayo Night Blossom** (2026). Added 2026-12-31, replaced On-Ground.ai (user decided).
+   - Concept perfume brand shop: blooming cherry tree, 3D petals, scent pyramid on scroll, cart saved in the browser. Checkout is not connected.
+   - **Live: https://hanayo-perfume.web.app/** No public repo known, so no GitHub link.
+   - Role shown as Solo, Design & Frontend (assumed; user to confirm).
+   - Stack (read from the live site): React 19, Three.js, GSAP, Lenis, Tailwind CSS 4, Firebase Hosting
 4. **MedIntel AI**: Healthcare Business Intelligence Platform (2026), repo
    **karthik23ad/medintel-ai** (the one repo shown from the old account). **Solo project** (confirmed).
    - **Live: https://medintel-ai-app.web.app/welcome (updated Dec 2026; old: medintel-ai-six.vercel.app)**
@@ -47,9 +41,9 @@ All three live on GitHub account **kkcherryk**. Display the project's own name.
    - Stack: React, Vite, Tailwind, Recharts, FastAPI, SQLAlchemy, JWT/RBAC, Prophet, ARIMA, Scikit-learn
 5. *(later)* user will deploy and send.
 
-Not shown: CampusPe AIML (removed 2026-12-26, user decided), nextjs-geist-font-starter, calories, fsdproject-2.0, and other karthik23ad repos.
+Not shown: On-Ground.ai (removed 2026-12-31, user decided; call-centre workspace, repo kkcherryk/On-Ground.ai, not deployed), CampusPe AIML (removed 2026-12-26, user decided), nextjs-geist-font-starter, calories, fsdproject-2.0, and other karthik23ad repos.
 Deployed (live links): Multi-Agent Food Redistribution (multiagent-food-redistribution.web.app),
-Zippto Night Owl (zippto-night-owl-kk.streamlit.app), MedIntel AI (medintel-ai-app.web.app). On-Ground.ai: not deployed.
+Zippto Night Owl (zippto-night-owl-kk.streamlit.app), MedIntel AI (medintel-ai-app.web.app), Hanayo (hanayo-perfume.web.app).
 
 ## Experience
 - **CSIR 4PI (Fourth Paradigm Institute)**: ML Developer / Research Project, 3 months
